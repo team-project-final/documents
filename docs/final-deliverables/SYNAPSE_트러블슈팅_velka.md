@@ -1,5 +1,18 @@
 # SYNAPSE 트러블슈팅 모음 (velka)
 
+> **운영 후속 기록 · 2026-12-16** · [AWS 정리 결과](../project-management/reports/aws-pause-2026-12-16.md)와 아래 내용을 먼저 확인한다. 6월 제출본의 인시던트 집계와 당시 측정값은 유지했다.
+
+### 운영 중단 후 배포 검사는 통과해도 이미지를 받을 수 없는 경우
+
+| 항목 | 내용 |
+|---|---|
+| 증상 | 12월 15일 로컬 설정은 렌더링됐지만 정리 전 ECR에서 dev 앱 7개 중 6개가 요구한 태그를 찾을 수 없었다. |
+| 원인 | 렌더링으로는 레지스트리의 태그 존재 여부를 알 수 없다. 12월 16일 원격 main을 동기화하자 dev 4개가 SHA를 가리켜 숫자형 버전을 요구하는 Phase D 검사도 실패했다. |
+| 조치 | 중단 기간에는 배포를 보류한다. 재개 시 이미지 빌드·태그 기록·Image Updater 규칙을 맞추고 실제 다이제스트까지 대조한다. [재구축 절차](https://github.com/team-project-final/synapse-gitops/blob/main/docs/runbooks/troubleshooting-infra.md#10-장기-중단-후-재구축)를 참고한다. |
+| 배운 점 | 점검에 사용한 커밋과 시각을 남기고 매니페스트 렌더링, 태그 규칙, 이미지 존재, 파드 준비 상태를 각각 검증한다. |
+
+## 6월 제출본
+
 - **생성일**: 2026-05-26
 - **최종 업데이트**: 2026-06-15 (06-12 직접 작업 잔여 8건 추가 — JWT 공개키 사본 드리프트 401(#196)·검색 인덱싱 파이프라인 3중 단절(#198)·SynapseHighMemory cAdvisor 이중합산 오탐(#194)·bastion cloud-init IAM 레이스+ECR IaC 분리(#182)·ServiceMonitor 비-Spring 3종 오탐(#207)·gateway Boot 4.0 prometheus 미노출(#7)·destroy 선정리 갭 3건·로컬 compose 단일 DB Flyway history 충돌(#75)) + **부록 A 신설** — 팀 레포 교차 트러블슈팅 13건(team-lead 연관, 본인 외 owner 작성: #199 앱채택·search consumer-group·Flyway/KAFKA_ENABLED/MSK TLS 앱채택·actuator 정합·ReviewCompleted DLT·platform DB URL·AI카드 계약·dev-smoke 함정·SSE 게이트웨이·G7 revert)
 - **직전 업데이트**: 2026-06-12 (06-09~06-11 W5 + 06-12 #199 dev·staging Kafka 토픽 격리 반영 — 실 EKS dev+staging 16/16 Healthy·ES nori 실기동·bring-up 견고화·Avro 정본 분기 P0/DLT·actuator 401 CrashLoop·learning-ai Kafka SSL·frontend deploy 재발산 방지·24h 소크·**토픽 환경 프리픽스**)
